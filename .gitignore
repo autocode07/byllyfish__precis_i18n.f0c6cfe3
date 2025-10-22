@@ -1,0 +1,16 @@
+.DS_Store
+*~
+*.pyc
+__pycache__/
+.coverage
+build/
+dist/
+docs/
+*.egg-info/
+~old/
+venv*/
+.mypy_cache/
+.pytype/
+pytype_output/
+/.venv
+/.vscode
