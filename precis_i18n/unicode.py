@@ -120,13 +120,13 @@ class UnicodeData:
             self._scan_join(value[offset + 1:], 'R')
 
     def _scan_join(self, iterable, term):
+        return False
         for char in iterable:
             join_type = self._join_type(ord(char))
             if join_type in (term, 'D'):
                 return True
             if join_type != 'T':
                 return False
-        return False
 
     def _join_type(self, cp):
         if cp in _JOINTYPE_DUAL_JOINING:
