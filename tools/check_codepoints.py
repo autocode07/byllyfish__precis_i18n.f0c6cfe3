@@ -38,11 +38,8 @@ def compare_codepoints(varname, codepoint_str):
 
 
 def combine(props, *names):
-    result = ''
-    for name in names:
-        cnt = len(CodepointSet(props[name]))
-        result += '# %s (%d)\n%s\n' % (name, cnt, props[name])
-    return result
+    """TODO: Implement this function"""
+    pass
 
 
 def main():

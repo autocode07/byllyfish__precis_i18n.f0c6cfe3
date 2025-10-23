@@ -49,23 +49,6 @@ class UnicodeData:
     def normalize(self, form, value):
         return self._ucd.normalize(form, value)
 
-    def width_map(self, value):
-        """Map half-width and full-width chars to their compat equivs.
-
-        Args:
-            value (str): Value to transform.
-
-        Returns:
-            str: Result.
-        """
-        def _decompose(m):
-            char = m.group(0)
-            assert len(char) == 1
-            norm = self._ucd.normalize('NFKC', char)
-            return norm if len(norm) == 1 else char
-
-        return self._halfwidth_chars.sub(_decompose, value)
-
     def map_nonascii_space_to_ascii(self, value):
         """Convert non-ASCII white space {Zs} to ASCII space.
 
@@ -102,9 +85,6 @@ class UnicodeData:
     def hebrew_script(self, cp):
         return cp in _HEBREW_SCRIPT
 
-    def hiragana_katakana_han_script(self, cp):
-        return cp in _HIRAGANA_KATAKANA_HAN
-
     def combining_virama(self, cp):
         return self.combining(chr(cp)) == 9
 
@@ -115,9 +95,8 @@ class UnicodeData:
         return 0x06f0 <= cp <= 0x06f9
 
     def valid_jointype(self, value, offset):
-        assert 0x200c <= ord(value[offset]) <= 0x200d
-        return self._scan_join(reversed(value[:offset]), 'L') and \
-            self._scan_join(value[offset + 1:], 'R')
+        """TODO: Implement this function"""
+        pass
 
     def _scan_join(self, iterable, term):
         for char in iterable:

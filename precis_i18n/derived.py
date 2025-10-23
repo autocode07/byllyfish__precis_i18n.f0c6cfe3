@@ -261,7 +261,8 @@ def exceptions(cp):
     Returns:
         str: Derived property for `cp`.
     """
-    return _EXCEPTIONS_TABLE[cp]
+    """TODO: Implement this function"""
+    pass
 
 
 def backward_compatible(cp):  # pragma: no cover

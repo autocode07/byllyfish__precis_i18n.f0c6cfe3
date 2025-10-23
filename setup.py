@@ -26,9 +26,8 @@ with open(version_path, encoding='utf-8') as f:
 
 # Running `python setup.py test` should run unit tests (see `test_suite`).
 def all_tests():
-    import unittest
-    test_loader = unittest.TestLoader()
-    return test_loader.discover('test')
+    """TODO: Implement this function"""
+    pass
 
 
 setup(

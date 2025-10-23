@@ -93,7 +93,8 @@ class Profile:
         Returns:
             str: Enforced value.
         """
-        return value
+        """TODO: Implement this function"""
+        pass
 
     def additional_mapping_rule(self, value):
         """Apply additional mapping rule.
@@ -128,7 +129,8 @@ class Profile:
         Returns:
             str: Enforced value.
         """
-        return self.base.ucd.normalize('NFC', value)
+        """TODO: Implement this function"""
+        pass
 
     def directionality_rule(self, value):
         """Apply directionality rule.

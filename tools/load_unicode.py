@@ -190,40 +190,8 @@ class UnicodeDatabase(object):
         This is called after exceptions and backward_compatible have been
         assigned their precis properties.
         """
-        sql = '''
-            UPDATE codepoints SET precis = (
-              CASE
-              -- unassigned
-              WHEN category = 'Cn' AND name != '<noncharacter>' THEN 'UNASSIGNED/unassigned'
-              -- ascii7
-              WHEN cp BETWEEN 0x21 AND 0x7E THEN 'PVALID/ascii7'
-              -- join_control
-              WHEN cp BETWEEN 0x200c AND 0x200d THEN 'CONTEXTJ/join_control'
-              -- old_hangul_jamo
-              WHEN hst IN ('L', 'V', 'T') THEN 'DISALLOWED/old_hangul_jamo'
-              -- precis_ignorable_properties
-              WHEN dicp == 1 OR name == '<noncharacter>' THEN 'DISALLOWED/precis_ignorable_properties'
-              -- controls
-              WHEN category = 'Cc' THEN 'DISALLOWED/controls'
-              -- has_compat
-              WHEN has_compat = 1 THEN 'FREE_PVAL/has_compat'
-              -- letter_digits
-              WHEN category IN ('Ll', 'Lu', 'Lo', 'Nd', 'Lm', 'Mn', 'Mc') THEN 'PVALID/letter_digits'
-              -- other_letter_digits
-              WHEN category IN ('Lt', 'Nl', 'No', 'Me') THEN 'FREE_PVAL/other_letter_digits'
-              -- spaces
-              WHEN category = 'Zs' THEN 'FREE_PVAL/spaces'
-              -- symbols
-              WHEN category IN ('Sm', 'Sc', 'Sk', 'So') THEN 'FREE_PVAL/symbols'
-              -- punctuation
-              WHEN category IN ('Pc', 'Pd', 'Ps', 'Pe', 'Pi', 'Pf', 'Po') THEN 'FREE_PVAL/punctuation'
-              -- other
-              ELSE 'DISALLOWED/other'
-              END
-            ) WHERE precis IS NULL
-        '''
-        cur = self._conn.cursor()
-        cur.execute(sql)
+        """TODO: Implement this function"""
+        pass
 
     def assign_has_compat(self):
         """ Assign true to characters that have compatibility decompositions.
@@ -257,26 +225,12 @@ class UnicodeDatabase(object):
             norm = ucd.normalize('NFKC', char)
             if has_compat == 1:
                 if norm == char:
-                    print('Invalid has_compat=1 for cp=%d, age=%s' % (cp, age))
-            else:
-                if norm != char:
-                    print('Invalid has_compat=0 for cp=%d, age=%s' % (cp, age))
-
-    def check_precis(self, ucd):
-        """ Compare derived property computation to `precis` value in database.
+    def assign_has_compat(self):
+        """ Assign true to characters that have compatibility decompositions.
+         For these, `normalize('NFKC', ch) != ch`.
         """
-        from precis_i18n.derived import derived_property
-
-        cur = self._conn.cursor()
-        sql = 'SELECT cp, precis, age FROM codepoints WHERE age <= %g' % UCD.version
-        for cp, precis, age in cur.execute(sql):
-            prop = '%s/%s' % derived_property(cp, ucd)
-            if prop != precis:
-                print('Different precis value: %s vs %s for cp=%d, age=%s' %
-                      (prop, precis, cp, age))
-
-
-if __name__ == '__main__':
+        """TODO: Implement this function"""
+        pass
     try:
         db = UnicodeDatabase('unicode.db')
         db.load()
