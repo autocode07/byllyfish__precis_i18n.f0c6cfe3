@@ -47,6 +47,7 @@ class UnicodeData:
         return self._ucd.bidirectional(char)
 
     def normalize(self, form, value):
+        """TODO: Implement this function"""
         return self._ucd.normalize(form, value)
 
     def width_map(self, value):
