@@ -39,23 +39,24 @@ class BaseClass:
         Raises:
             UnicodeEncodeError: Value is disallowed by the string class.
         """
-        if codec_name is None:
-            codec_name = self.name
-
+        encoding = codec_name or self.name
+    
         for i, char in enumerate(value):
-            prop, kind = derived_property(ord(char), self.ucd)
+            prop = derived_property(self.ucd, char)
+        
             if prop in self._allowed:
                 continue
-
-            if prop in (CONTEXTJ, CONTEXTO):
-                # Replace `kind` ('exceptions', 'join_control') with the
-                # specific name of the context rule, if the rule fails.
-                kind = context_rule_error(value, i, self.ucd)
-                if not kind:
-                    continue
-
-            raise_error(codec_name, value, i, kind)
-
+            elif prop == CONTEXTJ:
+                error = context_rule_error(self.ucd, value, i, 'j')
+                if error:
+                    raise_error(encoding, value, i, error)
+            elif prop == CONTEXTO:
+                error = context_rule_error(self.ucd, value, i, 'o')
+                if error:
+                    raise_error(encoding, value, i, error)
+            else:
+                raise_error(encoding, value, i, prop)
+    
         return value
 
 
