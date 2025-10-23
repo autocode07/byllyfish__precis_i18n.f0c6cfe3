@@ -27,27 +27,90 @@ class UnicodeData:
     _halfwidth_chars = re.compile(r'[\uff01-\uffef]')
     _space_chars = re.compile(r'[\u00a0\u1680\u2000-\u200A\u202F\u205F\u3000]')
 
+    def _join_type(self, cp):
+        if cp in _JOINTYPE_DUAL_JOINING:
+            return 'D'
+        if cp in _JOINTYPE_RIGHT_JOINING:
+            return 'R'
+        if cp in _JOINTYPE_LEFT_JOINING:
+            return 'L'
+        if cp in _JOINTYPE_TRANSPARENT:
+            return 'T'
+        return None
+
+    def combining_virama(self, cp):
+        return self.combining(chr(cp)) == 9
+
+    def greek_script(self, cp):
+        return cp in _GREEK_SCRIPT
+
+    def has_compat(self, cp):
+        char = chr(cp)
+        norm = self.normalize('NFKC', char)
+        assert norm
+        return norm != char
+
+    def default_ignorable(self, cp):
+        return cp in _DEFAULT_IGNORABLE
+
+    def hiragana_katakana_han_script(self, cp):
+        return cp in _HIRAGANA_KATAKANA_HAN
+
+    def combining(self, char):
+        return self._ucd.combining(char)
+
+    def map_nonascii_space_to_ascii(self, value):
+        """Convert non-ASCII white space {Zs} to ASCII space.
+
+        Args:
+            value (str): Value to transform.
+
+        Returns:
+            str: Result.
+        """
+        return self._space_chars.sub(' ', value)
+
     def __init__(self, ucd=None):
         self._ucd = ucd or unicodedata
         self._version = _version_to_float(self._ucd.unidata_version)
 
-    @property
-    def version(self):
-        return self._version
+    def bidirectional(self, char):
+        return self._ucd.bidirectional(char)
 
     # These methods call through to the underlying unicodedata object.
 
     def category(self, char):
         return self._ucd.category(char)
 
-    def combining(self, char):
-        return self._ucd.combining(char)
+    def noncharacter(self, cp):
+        last = cp & 0x0000ffff
+        return (0xfffe <= last <= 0xffff) or (0xfdd0 <= cp <= 0xfdef)
 
-    def bidirectional(self, char):
-        return self._ucd.bidirectional(char)
+    @property
+    def version(self):
+        return self._version
 
-    def normalize(self, form, value):
-        return self._ucd.normalize(form, value)
+    def hebrew_script(self, cp):
+        return cp in _HEBREW_SCRIPT
+
+    def control(self, cp):
+        return (0x00 <= cp <= 0x1f) or (0x7f <= cp <= 0x9f)
+
+    def arabic_indic(self, cp):
+        return 0x0660 <= cp <= 0x0669
+
+    def _scan_join(self, iterable, term):
+        for char in iterable:
+            join_type = self._join_type(ord(char))
+            if join_type in (term, 'D'):
+                return True
+            if join_type != 'T':
+                return False
+        return False
+
+    def valid_jointype(self, value, offset):
+        """TODO: Implement this function"""
+        pass
 
     def width_map(self, value):
         """Map half-width and full-width chars to their compat equivs.
@@ -66,77 +129,14 @@ class UnicodeData:
 
         return self._halfwidth_chars.sub(_decompose, value)
 
-    def map_nonascii_space_to_ascii(self, value):
-        """Convert non-ASCII white space {Zs} to ASCII space.
-
-        Args:
-            value (str): Value to transform.
-
-        Returns:
-            str: Result.
-        """
-        return self._space_chars.sub(' ', value)
-
-    def default_ignorable(self, cp):
-        return cp in _DEFAULT_IGNORABLE
-
-    def has_compat(self, cp):
-        char = chr(cp)
-        norm = self.normalize('NFKC', char)
-        assert norm
-        return norm != char
-
-    def control(self, cp):
-        return (0x00 <= cp <= 0x1f) or (0x7f <= cp <= 0x9f)
-
-    def noncharacter(self, cp):
-        last = cp & 0x0000ffff
-        return (0xfffe <= last <= 0xffff) or (0xfdd0 <= cp <= 0xfdef)
-
-    def old_hangul_jamo(self, cp):
-        return cp in _OLD_HANGUL_JAMO
-
-    def greek_script(self, cp):
-        return cp in _GREEK_SCRIPT
-
-    def hebrew_script(self, cp):
-        return cp in _HEBREW_SCRIPT
-
-    def hiragana_katakana_han_script(self, cp):
-        return cp in _HIRAGANA_KATAKANA_HAN
-
-    def combining_virama(self, cp):
-        return self.combining(chr(cp)) == 9
-
-    def arabic_indic(self, cp):
-        return 0x0660 <= cp <= 0x0669
+    def normalize(self, form, value):
+        return self._ucd.normalize(form, value)
 
     def extended_arabic_indic(self, cp):
         return 0x06f0 <= cp <= 0x06f9
 
-    def valid_jointype(self, value, offset):
-        assert 0x200c <= ord(value[offset]) <= 0x200d
-        return self._scan_join(reversed(value[:offset]), 'L') and \
-            self._scan_join(value[offset + 1:], 'R')
-
-    def _scan_join(self, iterable, term):
-        for char in iterable:
-            join_type = self._join_type(ord(char))
-            if join_type in (term, 'D'):
-                return True
-            if join_type != 'T':
-                return False
-        return False
-
-    def _join_type(self, cp):
-        if cp in _JOINTYPE_DUAL_JOINING:
-            return 'D'
-        if cp in _JOINTYPE_RIGHT_JOINING:
-            return 'R'
-        if cp in _JOINTYPE_LEFT_JOINING:
-            return 'L'
-        if cp in _JOINTYPE_TRANSPARENT:
-            return 'T'
+    def old_hangul_jamo(self, cp):
+        return cp in _OLD_HANGUL_JAMO
         return None
 
 
