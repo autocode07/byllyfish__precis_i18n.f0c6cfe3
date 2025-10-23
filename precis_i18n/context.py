@@ -16,9 +16,9 @@ def context_rule_error(value, offset, ucd):
     if ucd.arabic_indic(cp):
         rule = rule_arabic_indic
     elif ucd.extended_arabic_indic(cp):
-        rule = rule_extended_arabic_indic
-    else:
         rule = _RULES[cp]
+    else:
+        rule = rule_extended_arabic_indic
 
     try:
         valid = rule(value, offset, ucd)
