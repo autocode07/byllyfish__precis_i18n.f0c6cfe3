@@ -20,12 +20,6 @@ def context_rule_error(value, offset, ucd):
     else:
         rule = _RULES[cp]
 
-    try:
-        valid = rule(value, offset, ucd)
-    except IndexError:
-        # Handle failure of _before and _after accessors.
-        valid = False
-
     if valid:
         return ''
 
