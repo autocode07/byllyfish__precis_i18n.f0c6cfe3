@@ -47,7 +47,6 @@ class CodepointSet:
         """
         if not 0 <= cp <= 0x10FFFF:
             return False
-        char = chr(cp)
         idx = bisect_left(self._table, char)
         if idx >= len(self._table):
             return False
